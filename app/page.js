@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Sidebar } from '@/components/sidebar';
 import { Header } from '@/components/header';
 import { Button } from "@/components/ui/button"
@@ -70,7 +70,8 @@ const api = {
 };
 
 // ─── Small UI ─────────────────────────────────────────────────────────────────
-const lbl = { display: 'block', fontSize: 11, fontWeight: 700, color: '#6b7280', marginBottom: 4, fontFamily: "'DM Mono', monospace", textTransform: 'uppercase', letterSpacing: '0.06em' };
+const lbl = { display: 'block', fontSize: 11, fontWeight: 600, color: 'hsl(var(--muted-foreground))', marginBottom: 6, fontFamily: "'DM Mono', monospace", textTransform: 'uppercase', letterSpacing: '0.07em' };
+const CV = { bg: 'hsl(var(--card))', fg: 'hsl(var(--foreground))', muted: 'hsl(var(--muted-foreground))', border: 'hsl(var(--border))', muted_bg: 'hsl(var(--muted))', accent_bg: 'hsl(var(--accent))' };
 
 function Badge({ meta }) {
   if (!meta) return null;
@@ -256,7 +257,7 @@ function GanttChart({ items }) {
   const validItems = items.filter(i => i.startDate && i.endDate);
   if (validItems.length === 0) {
     return (
-      <div style={{ padding: '48px 0', textAlign: 'center', color: '#9ca3af', fontFamily: "'DM Sans', sans-serif", fontSize: 14 }}>
+      <div style={{ padding: '48px 0', textAlign: 'center', color: CV.muted, fontFamily: "'DM Sans', sans-serif", fontSize: 14 }}>
         No milestones with dates to display. Add milestones with start and end dates.
       </div>
     );
@@ -289,11 +290,11 @@ function GanttChart({ items }) {
   const atMax = zoomIdx === ZOOM_STEPS.length - 1;
 
   const zoomBtnStyle = (disabled) => ({
-    width: 28, height: 28, borderRadius: 6, border: '1.5px solid #e5e7eb',
-    background: disabled ? '#f9fafb' : '#fff', color: disabled ? '#d1d5db' : '#374151',
+    width: 28, height: 28, borderRadius: 6, border: `1.5px solid ${CV.border}`,
+    background: CV.bg, color: disabled ? CV.muted : CV.fg,
     fontSize: 16, fontWeight: 700, cursor: disabled ? 'not-allowed' : 'pointer',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    transition: 'all .15s', lineHeight: 1,
+    transition: 'all .15s', lineHeight: 1, opacity: disabled ? 0.4 : 1,
   });
 
   return (
@@ -347,7 +348,7 @@ function GanttChart({ items }) {
               ))}
               {/* Today marker on header */}
               {todayPx >= 0 && todayPx <= trackWidth && (
-                <div style={{ position: 'absolute', top: 0, bottom: -1000, left: todayPx, width: 2 }} className="bg-red-500/40 z-10" />
+                <div style={{ position: 'absolute', top: 0, height: 9999, left: todayPx, width: 2 }} className="bg-red-500/40 z-10" />
               )}
             </div>
           </div>
@@ -363,7 +364,7 @@ function GanttChart({ items }) {
                 <div style={{ display: 'flex', alignItems: 'center', marginBottom: 4, paddingBottom: 4, borderBottom: `1.5px solid ${pc.border}22` }}>
                   <div style={{ width: LABEL_W, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
                     <div style={{ width: 3, height: 16, borderRadius: 2, background: pc.border }} />
-                    <span style={{ fontWeight: 700, fontSize: 12, color: pc.text, fontFamily: "'DM Sans', sans-serif", textTransform: 'uppercase', letterSpacing: '0.04em' }}>{phase}</span>
+                    <span style={{ fontWeight: 700, fontSize: 11, color: pc.text, fontFamily: "'DM Sans', sans-serif", textTransform: 'uppercase', letterSpacing: '0.06em' }}>{phase}</span>
                   </div>
                   <div style={{ width: trackWidth, height: 1, background: `${pc.border}22`, flexShrink: 0, position: 'relative' }}>
                     {todayPx >= 0 && todayPx <= trackWidth && (
@@ -383,17 +384,17 @@ function GanttChart({ items }) {
                     <div key={item._id} style={{ display: 'flex', alignItems: 'center', marginBottom: 6, minHeight: 36 }}>
                       {/* Label column */}
                       <div style={{ width: LABEL_W, flexShrink: 0, paddingRight: 12 }}>
-                        <div style={{ fontSize: 12, fontWeight: 600, color: '#374151', fontFamily: "'DM Sans', sans-serif", whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.title}</div>
+                        <div style={{ fontSize: 12, fontWeight: 600, color: CV.fg, fontFamily: "'DM Sans', sans-serif", whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.title}</div>
                         <div style={{ display: 'flex', gap: 4, alignItems: 'center', marginTop: 2 }}>
                           <span style={{ width: 6, height: 6, borderRadius: '50%', background: sm.dot, display: 'inline-block', flexShrink: 0 }} />
                           <span style={{ fontSize: 10, color: sm.text, fontFamily: "'DM Mono', monospace" }}>{sm.label}</span>
                         </div>
                       </div>
                       {/* Bar track */}
-                      <div style={{ width: trackWidth, flexShrink: 0, position: 'relative', height: 36, background: '#f8f9fb', borderRadius: 6, overflow: 'visible' }}>
+                      <div style={{ width: trackWidth, flexShrink: 0, position: 'relative', height: 36, background: CV.muted_bg, borderRadius: 6, overflow: 'visible', opacity: 0.9 }}>
                         {/* Month grid lines */}
                         {months.map((m, i) => (
-                          <div key={i} style={{ position: 'absolute', top: 0, bottom: 0, left: m.left, width: 1, background: '#e5e7eb', zIndex: 0 }} />
+                          <div key={i} style={{ position: 'absolute', top: 0, bottom: 0, left: m.left, width: 1, background: CV.border, zIndex: 0 }} />
                         ))}
                         {/* Milestone bar */}
                         <div
@@ -433,7 +434,7 @@ function GanttChart({ items }) {
             <div style={{ width: trackWidth, position: 'relative', flexShrink: 0 }}>
               {todayPx >= 0 && todayPx <= trackWidth && (
                 <div style={{ position: 'absolute', left: todayPx, transform: 'translateX(-50%)', pointerEvents: 'none' }}>
-                  <span style={{ fontSize: 10, fontFamily: "'DM Mono', monospace", fontWeight: 700, color: '#ef4444', background: '#fff', border: '1.5px solid #ef4444', borderRadius: 4, padding: '1px 6px', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: 10, fontFamily: "'DM Mono', monospace", fontWeight: 700, color: '#ef4444', background: CV.bg, border: '1.5px solid #ef4444', borderRadius: 4, padding: '1px 6px', whiteSpace: 'nowrap' }}>
                     Today · {today.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                   </span>
                 </div>
@@ -478,12 +479,12 @@ function RoadmapTab({ items, reload }) {
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           {/* View toggle */}
-          <div style={{ display: 'flex', background: '#f3f4f6', borderRadius: 8, padding: 3, gap: 2 }}>
+          <div style={{ display: 'flex', background: CV.muted_bg, borderRadius: 8, padding: 3, gap: 2 }}>
             {[{ id: 'gantt', label: '▦ Gantt' }, { id: 'list', label: '☰ List' }].map(v => (
               <button
                 key={v.id}
                 onClick={() => setViewMode(v.id)}
-                style={{ padding: '5px 12px', borderRadius: 6, border: 'none', background: viewMode === v.id ? '#111' : 'transparent', color: viewMode === v.id ? '#fff' : '#6b7280', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: "'DM Sans', sans-serif", transition: 'all .15s' }}
+                style={{ padding: '5px 12px', borderRadius: 6, border: 'none', background: viewMode === v.id ? CV.fg : 'transparent', color: viewMode === v.id ? CV.bg : CV.muted, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: "'DM Sans', sans-serif", transition: 'all .15s' }}
               >
                 {v.label}
               </button>
@@ -505,26 +506,26 @@ function RoadmapTab({ items, reload }) {
               <div key={phase} style={{ marginBottom: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                   <div style={{ width: 3, height: 20, borderRadius: 2, background: pc.border }} />
-                  <span style={{ fontWeight: 700, fontSize: 14, color: pc.text, fontFamily: "'DM Sans', sans-serif" }}>{phase}</span>
-                  <span style={{ fontSize: 12, color: '#9ca3af' }}>{group.length} milestone{group.length !== 1 ? 's' : ''}</span>
+                  <span style={{ fontWeight: 700, fontSize: 13, color: pc.text, fontFamily: "'DM Sans', sans-serif" }}>{phase}</span>
+                  <span style={{ fontSize: 11, color: CV.muted, fontFamily: "'DM Mono', monospace" }}>{group.length} milestone{group.length !== 1 ? 's' : ''}</span>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {group.map(item => {
                     const sm = STATUS_META[item.status] || STATUS_META['not-started'];
                     return (
-                      <div key={item._id} style={{ background: '#fff', border: '1.5px solid #f0f0f0', borderRadius: 10, padding: '14px 16px', display: 'flex', alignItems: 'flex-start', gap: 14 }}>
-                        <div style={{ width: 10, height: 10, borderRadius: '50%', background: sm.dot, marginTop: 4, flexShrink: 0 }} />
+                      <div key={item._id} style={{ background: CV.bg, border: `1px solid ${CV.border}`, borderRadius: 10, padding: '14px 16px', display: 'flex', alignItems: 'flex-start', gap: 14 }}>
+                        <div style={{ width: 9, height: 9, borderRadius: '50%', background: sm.dot, marginTop: 5, flexShrink: 0 }} />
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-                            <span style={{ fontWeight: 600, fontSize: 14, fontFamily: "'DM Sans', sans-serif", color: '#111' }}>{item.title}</span>
+                            <span style={{ fontWeight: 600, fontSize: 14, fontFamily: "'DM Sans', sans-serif", color: CV.fg }}>{item.title}</span>
                             <Badge meta={sm} />
                             {item.isDeadlineFlagged && <span style={{ fontSize: 11, background: '#fee2e2', color: '#b91c1c', padding: '2px 8px', borderRadius: 99, fontFamily: "'DM Mono', monospace", fontWeight: 700 }}>🚨 DEADLINE {fmt(item.deadline)}</span>}
                           </div>
                           <div style={{ marginTop: 6, display: 'flex', flexWrap: 'wrap', gap: 16 }}>
-                            <span style={{ fontSize: 12, color: '#6b7280', fontFamily: "'DM Mono', monospace" }}>📅 {fmt(item.startDate)} → {fmt(item.endDate)}</span>
-                            {item.owner && <span style={{ fontSize: 12, color: '#9ca3af', fontFamily: "'DM Mono', monospace" }}>👤 {item.owner}</span>}
+                            <span style={{ fontSize: 12, color: CV.muted, fontFamily: "'DM Mono', monospace" }}>📅 {fmt(item.startDate)} → {fmt(item.endDate)}</span>
+                            {item.owner && <span style={{ fontSize: 12, color: CV.muted, fontFamily: "'DM Mono', monospace" }}>👤 {item.owner}</span>}
                           </div>
-                          {item.notes && <p style={{ margin: '6px 0 0', fontSize: 12, color: '#6b7280', fontFamily: "'DM Sans', sans-serif" }}>{item.notes}</p>}
+                          {item.notes && <p style={{ margin: '6px 0 0', fontSize: 12, color: CV.muted, fontFamily: "'DM Sans', sans-serif" }}>{item.notes}</p>}
                         </div>
                         <div style={{ display: 'flex', gap: 4 }}>
                           <Btn variant="ghost" onClick={() => openEdit(item)}>✎</Btn>
@@ -612,23 +613,23 @@ function FeaturesTab({ items, reload }) {
           <div key={phase} style={{ marginBottom: 24 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
               <div style={{ width: 3, height: 20, borderRadius: 2, background: pc.border }} />
-              <span style={{ fontWeight: 700, fontSize: 14, color: pc.text, fontFamily: "'DM Sans', sans-serif" }}>{phase}</span>
-              <span style={{ fontSize: 12, color: '#9ca3af' }}>{group.filter(i => i.status === 'done').length}/{group.length} done</span>
+              <span style={{ fontWeight: 700, fontSize: 13, color: pc.text, fontFamily: "'DM Sans', sans-serif" }}>{phase}</span>
+              <span style={{ fontSize: 11, color: CV.muted, fontFamily: "'DM Mono', monospace" }}>{group.filter(i => i.status === 'done').length}/{group.length} done</span>
             </div>
             {group.map(item => {
               const sm = STATUS_META[item.status] || STATUS_META.upcoming;
               const pm = PRIORITY_META[item.priority] || PRIORITY_META.medium;
               return (
-                <div key={item._id} style={{ background: '#fff', border: '1.5px solid #f0f0f0', borderRadius: 10, padding: '12px 16px', marginBottom: 6, display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-                  <button onClick={() => cycleStatus(item)} style={{ width: 20, height: 20, borderRadius: '50%', border: `2px solid ${pc.border}`, background: item.status === 'done' ? pc.border : 'transparent', cursor: 'pointer', flexShrink: 0, marginTop: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    {item.status === 'done' && <span style={{ color: '#fff', fontSize: 10, fontWeight: 900 }}>✓</span>}
+                <div key={item._id} style={{ background: CV.bg, border: `1px solid ${CV.border}`, borderRadius: 10, padding: '11px 16px', marginBottom: 5, display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+                  <button onClick={() => cycleStatus(item)} style={{ width: 18, height: 18, borderRadius: '50%', border: `2px solid ${pc.border}`, background: item.status === 'done' ? pc.border : 'transparent', cursor: 'pointer', flexShrink: 0, marginTop: 3, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .15s' }}>
+                    {item.status === 'done' && <span style={{ color: '#fff', fontSize: 9, fontWeight: 900 }}>✓</span>}
                   </button>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-                      <span style={{ fontWeight: 600, fontSize: 13, fontFamily: "'DM Sans', sans-serif", textDecoration: item.status === 'done' ? 'line-through' : 'none', color: item.status === 'done' ? '#9ca3af' : '#111' }}>{item.name}</span>
+                      <span style={{ fontWeight: 600, fontSize: 13, fontFamily: "'DM Sans', sans-serif", textDecoration: item.status === 'done' ? 'line-through' : 'none', color: item.status === 'done' ? CV.muted : CV.fg }}>{item.name}</span>
                       <Badge meta={pm} /><Badge meta={sm} />
                     </div>
-                    {item.notes && <p style={{ margin: '4px 0 0', fontSize: 12, color: '#6b7280' }}>{item.notes}</p>}
+                    {item.notes && <p style={{ margin: '4px 0 0', fontSize: 12, color: CV.muted }}>{item.notes}</p>}
                   </div>
                   <div style={{ display: 'flex', gap: 4 }}>
                     <Btn variant="ghost" onClick={() => openEdit(item)}>✎</Btn>
@@ -703,11 +704,11 @@ function TasksTab({ items, reload }) {
           <div key={phase} style={{ marginBottom: 24 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
               <div style={{ width: 3, height: 20, borderRadius: 2, background: pc.border }} />
-              <span style={{ fontWeight: 700, fontSize: 14, color: pc.text, fontFamily: "'DM Sans', sans-serif" }}>{phase}</span>
-              <div style={{ flex: 1, height: 4, background: '#f3f4f6', borderRadius: 99, maxWidth: 120 }}>
+              <span style={{ fontWeight: 700, fontSize: 13, color: pc.text, fontFamily: "'DM Sans', sans-serif" }}>{phase}</span>
+              <div style={{ flex: 1, height: 3, background: CV.muted_bg, borderRadius: 99, maxWidth: 100 }}>
                 <div style={{ height: '100%', width: `${group.length ? (done / group.length) * 100 : 0}%`, background: pc.border, borderRadius: 99, transition: 'width .3s' }} />
               </div>
-              <span style={{ fontSize: 12, color: '#9ca3af', fontFamily: "'DM Mono', monospace" }}>{done}/{group.length}</span>
+              <span style={{ fontSize: 11, color: CV.muted, fontFamily: "'DM Mono', monospace" }}>{done}/{group.length}</span>
             </div>
             {group.map(item => {
               const pm = PRIORITY_META[item.priority] || PRIORITY_META.medium;
@@ -715,12 +716,12 @@ function TasksTab({ items, reload }) {
               const isDone = item.status === 'done';
               const isActive = item.status === 'active';
               return (
-                <div key={item._id} style={{ background: isDone ? '#fafafa' : '#fff', border: '1.5px solid #f0f0f0', borderRadius: 9, padding: '10px 14px', marginBottom: 5, display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <button onClick={() => toggle(item)} style={{ width: 18, height: 18, borderRadius: '50%', flexShrink: 0, border: `2px solid ${isDone ? '#22c55e' : isActive ? '#3b82f6' : '#d1d5db'}`, background: isDone ? '#22c55e' : 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    {isDone && <span style={{ color: '#fff', fontSize: 10, fontWeight: 900 }}>✓</span>}
-                    {isActive && <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#3b82f6', display: 'block' }} />}
+                <div key={item._id} style={{ background: isDone ? CV.muted_bg : CV.bg, border: `1px solid ${CV.border}`, borderRadius: 9, padding: '9px 14px', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 12, transition: 'opacity .15s', opacity: isDone ? 0.7 : 1 }}>
+                  <button onClick={() => toggle(item)} style={{ width: 17, height: 17, borderRadius: '50%', flexShrink: 0, border: `2px solid ${isDone ? '#22c55e' : isActive ? '#3b82f6' : CV.muted}`, background: isDone ? '#22c55e' : 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .15s' }}>
+                    {isDone && <span style={{ color: '#fff', fontSize: 9, fontWeight: 900 }}>✓</span>}
+                    {isActive && <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#3b82f6', display: 'block' }} />}
                   </button>
-                  <span style={{ flex: 1, fontSize: 13, fontWeight: 500, textDecoration: isDone ? 'line-through' : 'none', color: isDone ? '#9ca3af' : '#111', fontFamily: "'DM Sans', sans-serif" }}>{item.title}</span>
+                  <span style={{ flex: 1, fontSize: 13, fontWeight: 500, textDecoration: isDone ? 'line-through' : 'none', color: isDone ? CV.muted : CV.fg, fontFamily: "'DM Sans', sans-serif" }}>{item.title}</span>
                   <span style={{ fontSize: 11, fontWeight: 700, color: ac, background: ac + '18', padding: '2px 8px', borderRadius: 99, fontFamily: "'DM Mono', monospace" }}>{item.assignee}</span>
                   <Badge meta={pm} />
                   <Btn variant="ghost" onClick={() => openEdit(item)} style={{ fontSize: 12, padding: '4px 8px' }}>✎</Btn>
@@ -784,13 +785,18 @@ function DocLibraryPanel({ items, reload }) {
   const [editItem, setEditItem]   = useState(null);
   const [seeding, setSeeding]     = useState(false);
 
-  // Auto-seed on first load
+  // Auto-seed on first load (only when items array is empty, once)
+  const hasSeededRef = React.useRef(false);
   useEffect(() => {
-    if (items && items.length === 0 && !seeding) {
+    if (items && items.length === 0 && !seeding && !hasSeededRef.current) {
+      hasSeededRef.current = true;
       setSeeding(true);
-      api.post('/api/docs-library/seed', {}).then(() => { reload(); setSeeding(false); });
+      api.post('/api/docs-library/seed', {})
+        .then(() => reload())
+        .catch(() => {})
+        .finally(() => setSeeding(false));
     }
-  }, [items?.length]);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const filtered = items.filter(i =>
     (catFilter    === 'All' || i.category === catFilter) &&
@@ -825,9 +831,10 @@ function DocLibraryPanel({ items, reload }) {
   };
 
   const filterBtnStyle = (active) => ({
-    padding: '5px 12px', borderRadius: 99, fontSize: 12, fontWeight: 600,
-    border: active ? 'none' : '1.5px solid #e5e7eb',
-    background: active ? '#111' : '#fff', color: active ? '#fff' : '#374151',
+    padding: '4px 12px', borderRadius: 99, fontSize: 12, fontWeight: 600,
+    border: active ? 'none' : `1px solid ${CV.border}`,
+    background: active ? 'hsl(var(--primary))' : 'transparent',
+    color: active ? 'hsl(var(--primary-foreground))' : CV.muted,
     cursor: 'pointer', fontFamily: "'DM Sans', sans-serif", transition: 'all .15s',
   });
 
@@ -837,24 +844,24 @@ function DocLibraryPanel({ items, reload }) {
     <div>
       {/* Progress summary */}
       {total > 0 && (
-        <div style={{ background: '#f8f9fb', border: '1.5px solid #f0f0f0', borderRadius: 10, padding: '14px 18px', marginBottom: 20, display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center' }}>
+        <div style={{ background: CV.muted_bg, border: `1px solid ${CV.border}`, borderRadius: 10, padding: '14px 18px', marginBottom: 20, display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center' }}>
           <div style={{ flex: 1, minWidth: 180 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, color: '#374151', fontFamily: "'DM Mono', monospace", textTransform: 'uppercase', letterSpacing: '0.06em' }}>Overall Progress</span>
-              <span style={{ fontSize: 11, color: '#9ca3af', fontFamily: "'DM Mono', monospace" }}>{done}/{total}</span>
+              <span style={{ fontSize: 11, fontWeight: 700, color: CV.fg, fontFamily: "'DM Mono', monospace", textTransform: 'uppercase', letterSpacing: '0.06em' }}>Overall Progress</span>
+              <span style={{ fontSize: 11, color: CV.muted, fontFamily: "'DM Mono', monospace" }}>{done}/{total}</span>
             </div>
-            <div style={{ height: 6, background: '#e5e7eb', borderRadius: 99 }}>
+            <div style={{ height: 5, background: CV.border, borderRadius: 99 }}>
               <div style={{ height: '100%', width: `${total ? (done / total) * 100 : 0}%`, background: '#22c55e', borderRadius: 99, transition: 'width .4s' }} />
             </div>
           </div>
           {[
-            { label: 'Must-Haves Done', value: `${mustHaveDone}/${mustHaveTotal}`, color: '#b91c1c' },
-            { label: 'In Progress',     value: inProg,   color: '#1d4ed8' },
-            { label: 'Not Started',     value: notStart, color: '#6b7280' },
+            { label: 'Must-Haves Done', value: `${mustHaveDone}/${mustHaveTotal}`, color: '#ef4444' },
+            { label: 'In Progress',     value: inProg,   color: '#3b82f6' },
+            { label: 'Not Started',     value: notStart, color: CV.muted },
           ].map(s => (
             <div key={s.label} style={{ textAlign: 'center' }}>
               <div style={{ fontSize: 20, fontWeight: 800, color: s.color, fontFamily: "'DM Sans', sans-serif" }}>{s.value}</div>
-              <div style={{ fontSize: 10, color: '#9ca3af', fontFamily: "'DM Mono', monospace", textTransform: 'uppercase', letterSpacing: '0.05em' }}>{s.label}</div>
+              <div style={{ fontSize: 10, color: CV.muted, fontFamily: "'DM Mono', monospace", textTransform: 'uppercase', letterSpacing: '0.05em' }}>{s.label}</div>
             </div>
           ))}
         </div>
@@ -904,12 +911,12 @@ function DocLibraryPanel({ items, reload }) {
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ fontWeight: 700, fontSize: 14, color: cat.color, fontFamily: "'DM Sans', sans-serif" }}>{cat.name}</span>
-                  <span style={{ fontSize: 11, color: '#9ca3af', fontFamily: "'DM Mono', monospace" }}>{groupAll.length} docs · {catDone} done</span>
+                  <span style={{ fontSize: 11, color: CV.muted, fontFamily: "'DM Mono', monospace" }}>{groupAll.length} docs · {catDone} done</span>
                 </div>
-                <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 2, fontFamily: "'DM Sans', sans-serif" }}>{cat.desc}</div>
+                <div style={{ fontSize: 11, color: CV.muted, marginTop: 2, fontFamily: "'DM Sans', sans-serif" }}>{cat.desc}</div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <div style={{ width: 80, height: 4, background: '#f0f0f0', borderRadius: 99 }}>
+                <div style={{ width: 72, height: 3, background: CV.border, borderRadius: 99 }}>
                   <div style={{ height: '100%', width: `${groupAll.length ? (catDone / groupAll.length) * 100 : 0}%`, background: cat.color, borderRadius: 99, transition: 'width .3s' }} />
                 </div>
               </div>
@@ -921,9 +928,9 @@ function DocLibraryPanel({ items, reload }) {
                 const pm = DOC_PRIORITY_META[item.priority] || DOC_PRIORITY_META['Important'];
                 const sm = DOC_STATUS_META[item.status]    || DOC_STATUS_META['Not Started'];
                 return (
-                  <div key={item._id} onClick={() => setViewItem(item)} style={{ background: '#fff', border: '1.5px solid #f0f0f0', borderRadius: 10, overflow: 'hidden', cursor: 'pointer', transition: 'box-shadow .15s', display: 'flex', flexDirection: 'column' }}
-                    onMouseEnter={e => e.currentTarget.style.boxShadow = '0 4px 16px rgba(0,0,0,.08)'}
-                    onMouseLeave={e => e.currentTarget.style.boxShadow = 'none'}
+                  <div key={item._id} onClick={() => setViewItem(item)} style={{ background: CV.bg, border: `1px solid ${CV.border}`, borderRadius: 10, overflow: 'hidden', cursor: 'pointer', transition: 'all .15s', display: 'flex', flexDirection: 'column' }}
+                    onMouseEnter={e => { e.currentTarget.style.boxShadow = '0 4px 20px rgba(0,0,0,.12)'; e.currentTarget.style.borderColor = 'hsl(var(--primary)/0.4)'; }}
+                    onMouseLeave={e => { e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.borderColor = CV.border; }}
                   >
                     {/* Accent bar */}
                     <div style={{ height: 3, background: cat.color, flexShrink: 0 }} />
@@ -931,8 +938,8 @@ function DocLibraryPanel({ items, reload }) {
                       {/* Header row */}
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6 }}>
                         <div style={{ flex: 1 }}>
-                          <div style={{ fontWeight: 700, fontSize: 13, color: '#111', fontFamily: "'DM Sans', sans-serif", lineHeight: 1.3 }}>{item.title}</div>
-                          {item.subtitle && <div style={{ fontSize: 11, color: '#6b7280', marginTop: 3, lineHeight: 1.4 }}>{item.subtitle}</div>}
+                          <div style={{ fontWeight: 700, fontSize: 13, color: CV.fg, fontFamily: "'DM Sans', sans-serif", lineHeight: 1.3 }}>{item.title}</div>
+                          {item.subtitle && <div style={{ fontSize: 11, color: CV.muted, marginTop: 3, lineHeight: 1.4 }}>{item.subtitle}</div>}
                         </div>
                         <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 99, background: pm.bg, color: pm.text, fontFamily: "'DM Mono', monospace", whiteSpace: 'nowrap', flexShrink: 0 }}>{item.priority}</span>
                       </div>
@@ -941,13 +948,13 @@ function DocLibraryPanel({ items, reload }) {
                       {item.audiences?.length > 0 && (
                         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                           {item.audiences.map(a => (
-                            <span key={a} style={{ fontSize: 10, fontFamily: "'DM Mono', monospace", background: '#f3f4f6', color: '#374151', padding: '1px 6px', borderRadius: 4, fontWeight: 600 }}>{a}</span>
+                            <span key={a} style={{ fontSize: 10, fontFamily: "'DM Mono', monospace", background: CV.muted_bg, color: CV.fg, padding: '1px 6px', borderRadius: 4, fontWeight: 600 }}>{a}</span>
                           ))}
                         </div>
                       )}
 
                       {/* Footer: status dropdown + Open link */}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', paddingTop: 8, borderTop: '1px solid #f3f4f6' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', paddingTop: 8, borderTop: `1px solid ${CV.border}` }}>
                         <select
                           value={item.status}
                           onClick={e => e.stopPropagation()}
@@ -992,31 +999,31 @@ function DocLibraryPanel({ items, reload }) {
                   <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 99, background: pm.bg, color: pm.text, fontFamily: "'DM Mono', monospace" }}>{viewItem.priority}</span>
                   <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 99, background: sm.bg, color: sm.text, fontFamily: "'DM Mono', monospace" }}>{viewItem.status}</span>
                 </div>
-                {viewItem.subtitle && <p style={{ margin: 0, fontSize: 13, color: '#6b7280', lineHeight: 1.5 }}>{viewItem.subtitle}</p>}
+                {viewItem.subtitle && <p style={{ margin: 0, fontSize: 13, color: CV.muted, lineHeight: 1.5 }}>{viewItem.subtitle}</p>}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                  {viewItem.audiences?.length > 0 && <div><span style={{ fontSize: 10, fontFamily: "'DM Mono', monospace", color: '#9ca3af', textTransform: 'uppercase' }}>Audiences</span><div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 }}>{viewItem.audiences.map(a => <span key={a} style={{ fontSize: 11, background: '#f3f4f6', color: '#374151', padding: '1px 6px', borderRadius: 4, fontFamily: "'DM Mono', monospace" }}>{a}</span>)}</div></div>}
-                  {viewItem.owner && <div><span style={{ fontSize: 10, fontFamily: "'DM Mono', monospace", color: '#9ca3af', textTransform: 'uppercase' }}>Owner</span><div style={{ fontSize: 13, color: '#111', marginTop: 4, fontFamily: "'DM Sans', sans-serif" }}>👤 {viewItem.owner}</div></div>}
-                  {viewItem.dueDate && <div><span style={{ fontSize: 10, fontFamily: "'DM Mono', monospace", color: '#9ca3af', textTransform: 'uppercase' }}>Due</span><div style={{ fontSize: 13, color: '#111', marginTop: 4, fontFamily: "'DM Mono', monospace" }}>📅 {viewItem.dueDate}</div></div>}
-                  {viewItem.url && <div><span style={{ fontSize: 10, fontFamily: "'DM Mono', monospace", color: '#9ca3af', textTransform: 'uppercase' }}>Link</span><a href={viewItem.url} target="_blank" rel="noopener noreferrer" style={{ display: 'block', marginTop: 4, fontSize: 12, color: '#3b82f6', fontFamily: "'DM Mono', monospace" }}>🔗 Open doc</a></div>}
+                  {viewItem.audiences?.length > 0 && <div><span style={{ fontSize: 10, fontFamily: "'DM Mono', monospace", color: CV.muted, textTransform: 'uppercase' }}>Audiences</span><div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 }}>{viewItem.audiences.map(a => <span key={a} style={{ fontSize: 11, background: CV.muted_bg, color: CV.fg, padding: '1px 6px', borderRadius: 4, fontFamily: "'DM Mono', monospace" }}>{a}</span>)}</div></div>}
+                  {viewItem.owner && <div><span style={{ fontSize: 10, fontFamily: "'DM Mono', monospace", color: CV.muted, textTransform: 'uppercase' }}>Owner</span><div style={{ fontSize: 13, color: CV.fg, marginTop: 4, fontFamily: "'DM Sans', sans-serif" }}>👤 {viewItem.owner}</div></div>}
+                  {viewItem.dueDate && <div><span style={{ fontSize: 10, fontFamily: "'DM Mono', monospace", color: CV.muted, textTransform: 'uppercase' }}>Due</span><div style={{ fontSize: 13, color: CV.fg, marginTop: 4, fontFamily: "'DM Mono', monospace" }}>📅 {viewItem.dueDate}</div></div>}
+                  {viewItem.url && <div><span style={{ fontSize: 10, fontFamily: "'DM Mono', monospace", color: CV.muted, textTransform: 'uppercase' }}>Link</span><a href={viewItem.url} target="_blank" rel="noopener noreferrer" style={{ display: 'block', marginTop: 4, fontSize: 12, color: '#3b82f6', fontFamily: "'DM Mono', monospace" }}>🔗 Open doc</a></div>}
                 </div>
                 {/* Outline */}
                 {viewItem.outline?.length > 0 && (
-                  <div style={{ borderTop: '1.5px solid #f3f4f6', paddingTop: 12 }}>
-                    <span style={{ fontSize: 11, fontWeight: 700, color: '#374151', fontFamily: "'DM Mono', monospace", textTransform: 'uppercase', letterSpacing: '0.06em' }}>Document Outline</span>
+                  <div style={{ borderTop: `1px solid ${CV.border}`, paddingTop: 12 }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: CV.fg, fontFamily: "'DM Mono', monospace", textTransform: 'uppercase', letterSpacing: '0.06em' }}>Document Outline</span>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
                       {viewItem.outline.map((sec, i) => (
-                        <div key={i} style={{ display: 'flex', gap: 12, padding: '10px 12px', background: '#f8f9fb', borderRadius: 8 }}>
-                          <span style={{ fontWeight: 800, fontSize: 12, color: '#9ca3af', fontFamily: "'DM Mono', monospace", flexShrink: 0, minWidth: 20 }}>{i + 1}.</span>
+                        <div key={i} style={{ display: 'flex', gap: 12, padding: '10px 12px', background: CV.muted_bg, borderRadius: 8 }}>
+                          <span style={{ fontWeight: 800, fontSize: 12, color: CV.muted, fontFamily: "'DM Mono', monospace", flexShrink: 0, minWidth: 20 }}>{i + 1}.</span>
                           <div>
-                            <div style={{ fontWeight: 600, fontSize: 13, color: '#111', fontFamily: "'DM Sans', sans-serif" }}>{sec.heading}</div>
-                            {sec.description && <div style={{ fontSize: 12, color: '#6b7280', marginTop: 2, lineHeight: 1.5 }}>{sec.description}</div>}
+                            <div style={{ fontWeight: 600, fontSize: 13, color: CV.fg, fontFamily: "'DM Sans', sans-serif" }}>{sec.heading}</div>
+                            {sec.description && <div style={{ fontSize: 12, color: CV.muted, marginTop: 2, lineHeight: 1.5 }}>{sec.description}</div>}
                           </div>
                         </div>
                       ))}
                     </div>
                   </div>
                 )}
-                {viewItem.notes && <div><span style={{ fontSize: 10, fontFamily: "'DM Mono', monospace", color: '#9ca3af', textTransform: 'uppercase' }}>Notes</span><p style={{ margin: '6px 0 0', fontSize: 13, color: '#374151', lineHeight: 1.5 }}>{viewItem.notes}</p></div>}
+                {viewItem.notes && <div><span style={{ fontSize: 10, fontFamily: "'DM Mono', monospace", color: CV.muted, textTransform: 'uppercase' }}>Notes</span><p style={{ margin: '6px 0 0', fontSize: 13, color: CV.fg, lineHeight: 1.5 }}>{viewItem.notes}</p></div>}
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 12 }}>
                   <Btn variant="danger" onClick={() => { if (confirm('Delete this document?')) { delDoc(viewItem._id); setViewItem(null); } }}>Delete</Btn>
                   <div style={{ display: 'flex', gap: 8 }}>
@@ -1115,7 +1122,7 @@ function DocEditModal({ item, onClose, onSave }) {
           {DOC_AUDIENCES.map(a => {
             const active = form.audiences.includes(a);
             return (
-              <button key={a} onClick={() => toggleAudience(a)} style={{ padding: '4px 12px', borderRadius: 99, fontSize: 12, fontWeight: 600, border: active ? 'none' : '1.5px solid #e5e7eb', background: active ? '#111' : '#fff', color: active ? '#fff' : '#374151', cursor: 'pointer', fontFamily: "'DM Sans', sans-serif" }}>{a}</button>
+              <button key={a} onClick={() => toggleAudience(a)} style={{ padding: '4px 12px', borderRadius: 99, fontSize: 12, fontWeight: 600, border: active ? 'none' : `1px solid ${CV.border}`, background: active ? 'hsl(var(--primary))' : 'transparent', color: active ? 'hsl(var(--primary-foreground))' : CV.muted, cursor: 'pointer', fontFamily: "'DM Sans', sans-serif", transition: 'all .15s' }}>{a}</button>
             );
           })}
         </div>
@@ -1172,18 +1179,18 @@ function QuickLinksPanel({ items, reload }) {
           <div key={phase} style={{ marginBottom: 24 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
               <div style={{ width: 3, height: 20, borderRadius: 2, background: pc.border }} />
-              <span style={{ fontWeight: 700, fontSize: 14, color: pc.text, fontFamily: "'DM Sans', sans-serif" }}>{DOC_ICONS[phase]} {phase}</span>
+              <span style={{ fontWeight: 700, fontSize: 13, color: pc.text, fontFamily: "'DM Sans', sans-serif" }}>{DOC_ICONS[phase]} {phase}</span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 10 }}>
               {group.map(item => {
                 const sm = STATUS_META[item.status] || STATUS_META.draft;
                 return (
-                  <div key={item._id} style={{ background: '#fff', border: '1.5px solid #f0f0f0', borderRadius: 10, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div key={item._id} style={{ background: CV.bg, border: `1px solid ${CV.border}`, borderRadius: 10, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-                      <span style={{ fontWeight: 600, fontSize: 13, fontFamily: "'DM Sans', sans-serif", color: '#111', flex: 1 }}>{item.title}</span>
+                      <span style={{ fontWeight: 600, fontSize: 13, fontFamily: "'DM Sans', sans-serif", color: CV.fg, flex: 1 }}>{item.title}</span>
                       <Badge meta={sm} />
                     </div>
-                    {item.notes && <p style={{ margin: 0, fontSize: 12, color: '#6b7280', lineHeight: 1.4 }}>{item.notes}</p>}
+                    {item.notes && <p style={{ margin: 0, fontSize: 12, color: CV.muted, lineHeight: 1.4 }}>{item.notes}</p>}
                     <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 'auto' }}>
                       {item.url ? (
                         <a href={item.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: '#3b82f6', background: '#eff6ff', padding: '3px 10px', borderRadius: 6, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: "'DM Mono', monospace" }}>🔗 Open doc</a>
@@ -1224,10 +1231,10 @@ function DocsTab({ items, docLibrary, reload }) {
   return (
     <div>
       {/* Segmented control */}
-      <div style={{ display: 'flex', background: '#f3f4f6', borderRadius: 10, padding: 4, gap: 2, width: 'fit-content', marginBottom: 22 }}>
+      <div style={{ display: 'flex', background: CV.muted_bg, borderRadius: 10, padding: 4, gap: 2, width: 'fit-content', marginBottom: 22 }}>
         {[{ id: 'library', label: '📚 Document Library' }, { id: 'links', label: '🔗 Quick Links' }].map(s => (
           <button key={s.id} onClick={() => setSegment(s.id)}
-            style={{ padding: '7px 18px', borderRadius: 8, border: 'none', background: segment === s.id ? '#111' : 'transparent', color: segment === s.id ? '#fff' : '#6b7280', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: "'DM Sans', sans-serif", transition: 'all .15s' }}
+            style={{ padding: '6px 18px', borderRadius: 8, border: 'none', background: segment === s.id ? CV.fg : 'transparent', color: segment === s.id ? CV.bg : CV.muted, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: "'DM Sans', sans-serif", transition: 'all .15s' }}
           >{s.label}</button>
         ))}
       </div>
@@ -1260,7 +1267,7 @@ function DecisionsTab({ items, reload }) {
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <p style={{ margin: 0, fontSize: 13, color: '#6b7280' }}>Log key decisions so the team never re-debates settled questions.</p>
+        <p style={{ margin: 0, fontSize: 13, color: CV.muted }}>Log key decisions so the team never re-debates settled questions.</p>
         <Btn onClick={openAdd}>+ Log Decision</Btn>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -1268,21 +1275,21 @@ function DecisionsTab({ items, reload }) {
           const isOpen = expanded === item._id;
           const ac = ASSIGNEE_COLORS[item.owner] || '#9ca3af';
           return (
-            <div key={item._id} style={{ background: '#fff', border: '1.5px solid #f0f0f0', borderRadius: 10, overflow: 'hidden' }}>
-              <div onClick={() => setExpanded(isOpen ? null : item._id)} style={{ padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}>
-                <div style={{ width: 30, height: 30, borderRadius: '50%', background: '#f3f4f6', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 800, color: '#374151', fontFamily: "'DM Mono', monospace", flexShrink: 0 }}>ADR</div>
+            <div key={item._id} style={{ background: CV.bg, border: `1px solid ${CV.border}`, borderRadius: 10, overflow: 'hidden' }}>
+              <div onClick={() => setExpanded(isOpen ? null : item._id)} style={{ padding: '13px 16px', display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}>
+                <div style={{ width: 30, height: 30, borderRadius: 8, background: 'hsl(var(--primary)/0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 800, color: 'hsl(var(--primary))', fontFamily: "'DM Mono', monospace", flexShrink: 0, letterSpacing: '0.05em' }}>ADR</div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 600, fontSize: 13, color: '#111', fontFamily: "'DM Sans', sans-serif" }}>{item.title}</div>
-                  <div style={{ fontSize: 11, color: '#9ca3af', fontFamily: "'DM Mono', monospace", marginTop: 2 }}>{item.date}</div>
+                  <div style={{ fontWeight: 600, fontSize: 13, color: CV.fg, fontFamily: "'DM Sans', sans-serif" }}>{item.title}</div>
+                  <div style={{ fontSize: 11, color: CV.muted, fontFamily: "'DM Mono', monospace", marginTop: 2 }}>{item.date}</div>
                 </div>
                 <span style={{ fontSize: 11, fontWeight: 700, color: ac, background: ac + '18', padding: '2px 8px', borderRadius: 99, fontFamily: "'DM Mono', monospace" }}>{item.owner}</span>
-                <span style={{ color: '#9ca3af', fontSize: 12 }}>{isOpen ? '▲' : '▼'}</span>
+                <span style={{ color: CV.muted, fontSize: 11 }}>{isOpen ? '▲' : '▼'}</span>
               </div>
               {isOpen && (
-                <div style={{ padding: '0 16px 16px', borderTop: '1px solid #f3f4f6' }}>
+                <div style={{ padding: '0 16px 16px', borderTop: `1px solid ${CV.border}` }}>
                   <div style={{ paddingTop: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    {item.context && <div><span style={{ fontSize: 11, fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.08em', fontFamily: "'DM Mono', monospace" }}>Context</span><p style={{ margin: '4px 0 0', fontSize: 13, color: '#374151', lineHeight: 1.5 }}>{item.context}</p></div>}
-                    <div><span style={{ fontSize: 11, fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.08em', fontFamily: "'DM Mono', monospace" }}>Decision</span><p style={{ margin: '4px 0 0', fontSize: 13, color: '#111', fontWeight: 500, lineHeight: 1.5 }}>{item.decision}</p></div>
+                    {item.context && <div><span style={{ fontSize: 10, fontWeight: 700, color: CV.muted, textTransform: 'uppercase', letterSpacing: '0.08em', fontFamily: "'DM Mono', monospace" }}>Context</span><p style={{ margin: '4px 0 0', fontSize: 13, color: CV.fg, lineHeight: 1.6 }}>{item.context}</p></div>}
+                    <div><span style={{ fontSize: 10, fontWeight: 700, color: CV.muted, textTransform: 'uppercase', letterSpacing: '0.08em', fontFamily: "'DM Mono', monospace" }}>Decision</span><p style={{ margin: '4px 0 0', fontSize: 13, color: CV.fg, fontWeight: 500, lineHeight: 1.6 }}>{item.decision}</p></div>
                     <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                       <Btn variant="secondary" onClick={() => openEdit(item)}>Edit</Btn>
                       <Btn variant="danger" onClick={() => del(item._id)}>Delete</Btn>
@@ -1321,8 +1328,8 @@ export default function Dashboard() {
   const [seeding, setSeeding] = useState(false);
   const [seedDone, setSeedDone] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (showSpinner = true) => {
+    if (showSpinner) setLoading(true);
     const [roadmap, features, tasks, docs, decisions, docLibrary] = await Promise.all([
       api.get('/api/roadmaps'),
       api.get('/api/features'),
@@ -1332,22 +1339,22 @@ export default function Dashboard() {
       api.get('/api/docs-library'),
     ]);
     setData({ roadmap, features, tasks, docs, decisions, docLibrary });
-    setLoading(false);
+    if (showSpinner) setLoading(false);
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(true); }, [load]);
 
   const seedDB = async () => {
     if (!confirm('This will replace ALL existing data with default seed data. Continue?')) return;
     setSeeding(true);
     await api.post('/api/seed', {});
-    await load();
+    await load(true);
     setSeeding(false);
     setSeedDone(true);
     setTimeout(() => setSeedDone(false), 3000);
   };
 
-  const reload = () => load();
+  const reload = useCallback(() => load(false), [load]);
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
@@ -1357,19 +1364,15 @@ export default function Dashboard() {
         <Header activeTab={tab} data={data} />
         
         <main className="flex-1 overflow-y-auto">
-          <div className="w-full h-full p-8 flex flex-col space-y-8">
+          <div className="w-full h-full p-6 flex flex-col">
 
             {loading ? <Spinner /> : (
-              <div className="space-y-8">
-                {/* <StatsBar {...data} /> */}
-                
-                <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden p-6">
-                  {tab === 'roadmap'   && <RoadmapTab   items={data.roadmap}    reload={reload} />}
-                  {tab === 'features'  && <FeaturesTab  items={data.features}   reload={reload} />}
-                  {tab === 'tasks'     && <TasksTab     items={data.tasks}      reload={reload} />}
-                  {tab === 'docs'      && <DocsTab      items={data.docs} docLibrary={data.docLibrary} reload={reload} />}
-                  {tab === 'decisions' && <DecisionsTab items={data.decisions}  reload={reload} />}
-                </div>
+              <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden p-6 flex-1">
+                {tab === 'roadmap'   && <RoadmapTab   items={data.roadmap}    reload={reload} />}
+                {tab === 'features'  && <FeaturesTab  items={data.features}   reload={reload} />}
+                {tab === 'tasks'     && <TasksTab     items={data.tasks}      reload={reload} />}
+                {tab === 'docs'      && <DocsTab      items={data.docs} docLibrary={data.docLibrary} reload={reload} />}
+                {tab === 'decisions' && <DecisionsTab items={data.decisions}  reload={reload} />}
               </div>
             )}
           </div>

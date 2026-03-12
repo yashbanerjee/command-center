@@ -1,98 +1,69 @@
 "use client"
 
 import React from 'react'
-import { 
-  BarChart2, 
-  CheckSquare, 
-  FileText, 
-  Flag, 
-  MessageSquare, 
-  Search, 
-  Settings, 
-  Plus,
-  ChevronDown,
-  Layout
+import {
+  CheckSquare,
+  FileText,
+  Flag,
+  MessageSquare,
+  Layout,
+  Sparkles,
 } from 'lucide-react'
 import { cn } from "@/lib/utils"
 
 const NAV_ITEMS = [
-  { id: 'roadmap',   label: 'Roadmap',    icon: Flag },
-  { id: 'features',  label: 'Features',   icon: Layout },
-  { id: 'tasks',     label: 'Tasks',      icon: CheckSquare },
-  { id: 'docs',      label: 'Docs',       icon: FileText },
-  { id: 'decisions', label: 'Decisions', icon: MessageSquare },
+  { id: 'roadmap',   label: 'Roadmap',    icon: Flag,         color: '#818cf8' },
+  { id: 'features',  label: 'Features',   icon: Layout,       color: '#34d399' },
+  { id: 'tasks',     label: 'Tasks',      icon: CheckSquare,  color: '#fb923c' },
+  { id: 'docs',      label: 'Docs',       icon: FileText,     color: '#60a5fa' },
+  { id: 'decisions', label: 'Decisions',  icon: MessageSquare,color: '#c084fc' },
 ]
 
 export function Sidebar({ activeTab, setActiveTab }) {
   return (
-    <div className="w-64 h-screen border-r border-border bg-card flex flex-col shrink-0 overflow-hidden">
-      {/* Workspace Switcher */}
-      <div className="p-4 flex items-center justify-between group cursor-pointer hover:bg-accent/50 transition-colors">
-        <div className="flex items-center gap-3">
-          <div className="w-6 h-6 rounded bg-primary flex items-center justify-center text-[10px] font-bold text-primary-foreground">
-            S
-          </div>
-          <span className="font-semibold text-sm">SAFE AI</span>
+    <div className="w-[220px] h-screen flex flex-col shrink-0 overflow-hidden border-r border-border bg-card">
+
+      {/* Brand / Workspace */}
+      <div className="px-4 pt-5 pb-4 flex items-center gap-3 border-b border-border/60">
+        <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center shrink-0 shadow-sm">
+          <Sparkles className="w-3.5 h-3.5 text-primary-foreground" />
         </div>
-        <ChevronDown className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-bold text-foreground leading-tight truncate">SAFE AI</p>
+          <p className="text-[10px] text-muted-foreground/70 font-mono leading-tight mt-0.5">Vedha Technologies</p>
+        </div>
       </div>
 
-      {/* Action Buttons */}
-      <div className="px-3 mb-4 space-y-1">
-        <button className="w-full flex items-center gap-3 px-3 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground rounded-md transition-colors group">
-          <Search className="w-4 h-4" />
-          <span>Search</span>
-          <span className="ml-auto text-[10px] font-medium bg-accent px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">⌘K</span>
-        </button>
-        {/* <button className="w-full flex items-center gap-3 px-3 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground rounded-md transition-colors group">
-          <Plus className="w-4 h-4" />
-          <span>New Issue</span>
-          <span className="ml-auto text-[10px] font-medium bg-accent px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">C</span>
-        </button> */}
-      </div>
-
-      {/* Main Navigation */}
-      <nav className="flex-1 px-3 space-y-0.5 overflow-y-auto">
-        <div className="mb-4">
-          <div className="px-3 mb-1 text-[10px] font-bold text-muted-foreground/60 uppercase tracking-wider">Project</div>
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon
-            const active = activeTab === item.id
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={cn(
-                  "w-full flex items-center gap-3 px-3 py-1.5 text-sm rounded-md transition-colors",
-                  active 
-                    ? "bg-accent text-foreground font-medium" 
-                    : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
-                )}
-              >
-                <Icon className={cn("w-4 h-4", active ? "text-primary" : "text-muted-foreground")} />
-                <span>{item.label}</span>
-              </button>
-            )
-          })}
-        </div>
+      {/* Navigation */}
+      <nav className="flex-1 px-3 pt-2 pb-4 space-y-0.5 overflow-y-auto">
+        <p className="px-2 mb-2 text-[10px] font-semibold text-muted-foreground/50 uppercase tracking-widest font-mono">Project</p>
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon
+          const active = activeTab === item.id
+          return (
+            <button
+              key={item.id}
+              onClick={() => setActiveTab(item.id)}
+              className={cn(
+                "w-full flex items-center gap-2.5 px-3 py-2 text-sm rounded-lg transition-all duration-150",
+                active
+                  ? "bg-primary/10 text-primary font-semibold shadow-none"
+                  : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+              )}
+            >
+              <Icon
+                className="w-4 h-4 shrink-0 transition-colors"
+                style={active ? { color: item.color } : {}}
+              />
+              <span className="text-[13px]">{item.label}</span>
+              {active && (
+                <span className="ml-auto w-1.5 h-1.5 rounded-full bg-primary" />
+              )}
+            </button>
+          )
+        })}
       </nav>
 
-      {/* Footer Settings */}
-      {/* <div className="p-3 border-t border-border mt-auto">
-        <button className="w-full flex items-center gap-3 px-3 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground rounded-md transition-colors">
-          <Settings className="w-4 h-4" />
-          <span>Settings</span>
-        </button>
-        <div className="mt-4 flex items-center gap-3 px-3 py-1.5">
-          <div className="w-6 h-6 rounded-full bg-accent flex items-center justify-center text-[10px] font-bold">
-            YB
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xs font-medium">Yash Banerjee</span>
-            <span className="text-[10px] text-muted-foreground">Free Plan</span>
-          </div>
-        </div>
-      </div> */}
     </div>
   )
 }
